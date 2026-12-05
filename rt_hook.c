@@ -1,17 +1,23 @@
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/kprobes.h>
+#include <linux/cred.h>
 
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("User");
-MODULE_DESCRIPTION("Safe RT Hook for 4.19");
+MODULE_DESCRIPTION("RT Hook restricted to Copilot UID 10274");
+
+#define TARGET_APP_UID 10274
 
 static char target_func[NAME_MAX] = "do_sys_open";
 
 static int ret_handler(struct kretprobe_instance *ri, struct pt_regs *regs)
 {
-    unsigned long ret_val = regs_return_value(regs);
-    pr_info("RT_HOOK: %s returned %lu\n", target_func, ret_val);
+    if (current_uid().val != TARGET_APP_UID)
+        return 0;
+
+    pr_info("RT_HOOK: Copilot (UID 10274) called %s -> %lu\n",
+            target_func, regs_return_value(regs));
     return 0;
 }
 
@@ -22,21 +28,13 @@ static struct kretprobe rt_krp = {
 
 static int __init rt_hook_init(void)
 {
-    int ret;
     rt_krp.kp.symbol_name = target_func;
-    ret = register_kretprobe(&rt_krp);
-    if (ret < 0) {
-        pr_err("RT_HOOK: Failed (%d)\n", ret);
-        return ret;
-    }
-    pr_info("RT_HOOK: Hooked %s\n", target_func);
-    return 0;
+    return register_kretprobe(&rt_krp);
 }
 
 static void __exit rt_hook_exit(void)
 {
     unregister_kretprobe(&rt_krp);
-    pr_info("RT_HOOK: Unhooked\n");
 }
 
 module_init(rt_hook_init);
