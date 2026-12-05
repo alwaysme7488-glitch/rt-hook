@@ -8,7 +8,7 @@ jobs:
       - name: Install Tools
         run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu make bc bison flex libssl-dev
       - name: Get Kernel Source
-        run: git clone --depth=1 https://github.com -b earth-s-oss kernel
+        run: git clone --depth=1 https://github.com/alwaysme7488-glitch/Xiaomi_Kernel_OpenSource.git -b earth-s-oss kernel
       - name: Compile rt_hook.ko
         run: |
           gunzip -c config.gz > kernel/.config
