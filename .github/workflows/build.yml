@@ -1,0 +1,24 @@
+name: Build RT Hook Module
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tools
+        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu make bc bison flex libssl-dev
+      - name: Get Kernel Source
+        run: git clone --depth=1 https://github.com -b earth-s-oss kernel
+      - name: Compile rt_hook.ko
+        run: |
+          gunzip -c config.gz > kernel/.config
+          cd kernel
+          scripts/config --set-str LOCALVERSION "-perf-ga3711314e5c2"
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare
+          make -C $PWD M=$GITHUB_WORKSPACE ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules
+      - name: Upload Module
+        uses: actions/upload-artifact@v4
+        with:
+          name: rt_hook_ko
+          path: rt_hook.ko
