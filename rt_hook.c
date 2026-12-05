@@ -9,7 +9,7 @@ MODULE_DESCRIPTION("RT Hook restricted to Copilot UID 10274");
 
 #define TARGET_APP_UID 10274
 
-static char target_func[NAME_MAX] = "do_sys_open";
+static char target_func[NAME_MAX] = "__arm64_sys_openat";
 
 static int ret_handler(struct kretprobe_instance *ri, struct pt_regs *regs)
 {
